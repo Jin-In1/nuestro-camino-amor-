@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia de Amor</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Canvas for Floating Hearts Background -->
+    <canvas id="hearts-canvas"></canvas>
+
+    <!-- Intro / Welcome Screen -->
+    <div id="intro-screen">
+        <div class="intro-card">
+            <h1 class="intro-title">Para mi persona favorita...</h1>
+            <p class="intro-subtitle">Nuestra historia en un latido</p>
+            <button id="enter-btn">
+                <span class="heart-icon"><i class="fa-solid fa-heart"></i></span>
+                <span class="btn-text">Entrar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- HTML5 Audio Element for Local MP3 -->
+    <audio id="bg-music" src="pasilyo.mp3" loop></audio>
+
+    <!-- Floating Music Controls -->
+    <div id="music-widget" class="hidden">
+        <div class="music-info">
+            <span class="song-title">Pasilyo</span>
+            <span class="song-artist">SunKissed Lola</span>
+        </div>
+        <div class="music-visualizer" id="visualizer">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        <div class="music-controls">
+            <button id="mute-btn" title="Silenciar/Activar sonido"><i class="fa-solid fa-volume-high"></i></button>
+            <button id="play-btn" title="Reproducir/Pausar"><i class="fa-solid fa-pause"></i></button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="hidden-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1 class="main-title">Tú y Yo</h1>
+                <p class="hero-tagline">"Ikaw at ako, sa mundong magulo..."</p>
+                <div class="heart-divider">
+                    <span class="line"></span>
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <span class="line"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Love Counter Section -->
+        <section class="counter-section">
+            <div class="glass-card counter-card">
+                <h2 class="section-title">El tiempo que llevamos amándonos</h2>
+                <div class="counter-container" id="love-counter">
+                    <div class="counter-item">
+                        <span class="number" id="years">00</span>
+                        <span class="label">Años</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="number" id="months">00</span>
+                        <span class="label">Meses</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="number" id="days">00</span>
+                        <span class="label">Días</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="number" id="hours">00</span>
+                        <span class="label">Horas</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="number" id="minutes">00</span>
+                        <span class="label">Minutos</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="number" id="seconds">00</span>
+                        <span class="label">Segundos</span>
+                    </div>
+                </div>
+                <div class="counter-footer">
+                    <p class="start-date-text">Desde el <span id="formatted-start-date">19 de Octubre, 2025</span></p>
+                    <div class="progress-container">
+                        <span class="progress-label" id="progress-text">Calculando próximo cumplemes...</span>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <button id="change-date-btn" class="btn-secondary"><i class="fa-solid fa-calendar-heart"></i> Cambiar Fecha</button>
+                    <input type="date" id="date-picker" class="hidden">
+                </div>
+            </div>
+        </section>
+
+        <!-- Polaroid Gallery Section -->
+        <section class="gallery-section">
+            <h2 class="section-title text-center">Nuestros Momentos Juntos</h2>
+            <p class="section-subtitle text-center">Cada foto es un latido guardado en el tiempo</p>
+            
+            <div class="polaroid-grid" id="gallery-grid">
+                <!-- Polaroid items will be dynamically generated by JS -->
+            </div>
+        </section>
+
+        <!-- Interactive Love Letters Section -->
+        <section class="letters-section">
+            <h2 class="section-title text-center">Mensajes para Ti</h2>
+            <p class="section-subtitle text-center">Haz clic en un sobre para descubrir una pequeña carta de amor</p>
+            
+            <div class="letters-container">
+                <!-- Letter 1 -->
+                <div class="envelope-wrapper" data-letter="1">
+                    <div class="envelope">
+                        <div class="flap"></div>
+                        <div class="pocket"></div>
+                        <div class="letter-preview"><i class="fa-solid fa-heart"></i></div>
+                    </div>
+                    <span class="envelope-label">Nuestra Promesa</span>
+                </div>
+
+                <!-- Letter 2 -->
+                <div class="envelope-wrapper" data-letter="2">
+                    <div class="envelope">
+                        <div class="flap"></div>
+                        <div class="pocket"></div>
+                        <div class="letter-preview"><i class="fa-solid fa-heart"></i></div>
+                    </div>
+                    <span class="envelope-label">Lo que amo de ti</span>
+                </div>
+
+                <!-- Letter 3 -->
+                <div class="envelope-wrapper" data-letter="3">
+                    <div class="envelope">
+                        <div class="flap"></div>
+                        <div class="pocket"></div>
+                        <div class="letter-preview"><i class="fa-solid fa-heart"></i></div>
+                    </div>
+                    <span class="envelope-label">Un Futuro Juntos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <p>Hecho con todo mi amor para ti ❤️</p>
+                <p class="lyrics-snippet">"Panata sa dambana ng iyong ngiti, Ikaw ang aking pasilyo..."</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Lightbox Modal for Polaroids (Slideshow) -->
+    <div id="lightbox" class="lightbox-modal">
+        <span class="close-lightbox">&times;</span>
+        
+        <button id="prev-photo" class="lightbox-nav-btn prev" title="Foto anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="Zoomed Polaroid">
+            <div id="lightbox-caption" class="polaroid-font"></div>
+            <div id="lightbox-counter" class="lightbox-counter">1 / 17</div>
+        </div>
+        
+        <button id="next-photo" class="lightbox-nav-btn next" title="Siguiente foto">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <!-- Letter Modal -->
+    <div id="letter-modal" class="letter-modal-overlay">
+        <div class="letter-modal-card">
+            <span class="close-letter-modal">&times;</span>
+            <div class="letter-paper">
+                <div class="letter-header">
+                    <i class="fa-solid fa-heart-pulse letter-heart"></i>
+                </div>
+                <div class="letter-body" id="letter-text">
+                    <!-- Text inserted dynamically by JS -->
+                </div>
+                <div class="letter-signature">
+                    Con todo mi amor, siempre.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Game Button -->
+    <a href="juego.html" id="game-link-widget" class="hidden">
+        <i class="fa-solid fa-gamepad"></i>
+        <span class="game-link-text">Nuestro Juego 🎮</span>
+    </a>
+
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

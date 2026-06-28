@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro Camino: El Juego de 8-Bits</title>
+    <!-- Google Fonts: Press Start 2P for 8-bit, Montserrat for clean text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS for the Game -->
+    <link rel="stylesheet" href="juego.css">
+</head>
+<body>
+    <!-- Floating Debug Box to capture and show errors on screen -->
+    <div id="debug-error-box" style="display:none; position:fixed; top:10px; left:10px; right:10px; background:rgba(255,0,0,0.95); color:white; font-family:monospace; padding:15px; z-index:999999; border:2px solid white; border-radius:5px; font-size:14px; white-space:pre-wrap; box-shadow: 0 5px 15px rgba(0,0,0,0.5);"></div>
+    <script>
+        window.onerror = function(msg, url, line, col, error) {
+            var box = document.getElementById('debug-error-box');
+            if (box) {
+                box.style.display = 'block';
+                box.textContent += "⚠️ ERROR DETECTADO:\n" + msg + "\nLínea: " + line + ":" + col + "\nArchivo: " + url + "\n\n";
+            }
+            return false;
+        };
+    </script>
+
+    <!-- Back to Gallery Button -->
+    <a href="index.html" class="back-to-gallery-btn">
+        <i class="fa-solid fa-arrow-left"></i> Volver a la Galería
+    </a>
+
+    <!-- Local MP3 background music -->
+    <audio id="game-bg-music" src="pasilyo.mp3" loop></audio>
+
+    <!-- Retro Game Console Outer Frame -->
+    <div class="arcade-cabinet">
+        <!-- Cabinet Header -->
+        <div class="cabinet-header">
+            <h1 class="cabinet-title">NUESTRO CAMINO</h1>
+            <div class="header-leds">
+                <span class="led red-led blinking"></span>
+                <span class="led green-led"></span>
+            </div>
+        </div>
+
+        <!-- Screen Area -->
+        <div class="screen-container">
+            <div class="crt-overlay"></div>
+            
+            <!-- Lock Screen Overlay (Password 3001) -->
+            <div id="game-lock-screen" class="game-overlay">
+                <div class="lock-card">
+                    <h2 class="game-over-title text-heart"><i class="fa-solid fa-lock"></i> CODIGO</h2>
+                    <p class="game-instructions">Introduce el código de acceso de 4 dígitos:</p>
+                    <div class="lock-input-wrapper">
+                        <input type="password" id="game-pass-input" maxlength="4" placeholder="----" class="retro-input" autocomplete="off" autofocus>
+                    </div>
+                    <button id="unlock-game-btn" class="arcade-btn">ACCEDER</button>
+                    <p id="lock-error-msg" class="lock-error hidden">CÓDIGO INCORRECTO</p>
+                </div>
+            </div>
+
+            <!-- Start / Welcome Overlay inside the game -->
+            <div id="game-start-screen" class="game-overlay hidden">
+                <h2 class="game-over-title text-heart">PULSA INICIAR</h2>
+                <p class="game-instructions">Ayuda a Ingrid a recolectar los 17 recuerdos para encontrarse con su chico.</p>
+                <div class="controls-legend">
+                    <p><i class="fa-solid fa-keyboard"></i> Moverse: Teclas de Dirección / WASD</p>
+                    <p><i class="fa-solid fa-mobile-screen"></i> Móvil: Usa la cruceta en pantalla</p>
+                </div>
+                <button id="start-game-btn" class="arcade-btn">INICIAR</button>
+            </div>
+
+            <!-- HUD (Heads-Up Display) -->
+            <div class="game-hud">
+                <div class="hud-item">
+                    <span class="hud-label">RECUERDOS:</span>
+                    <span class="hud-value" id="collected-counter">00 / 17</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">OBJETIVO:</span>
+                    <span class="hud-value text-gold" id="objective-text">EXPLORA</span>
+                </div>
+            </div>
+
+            <!-- Canvas where the 2D game is rendered -->
+            <canvas id="game-canvas" width="800" height="480"></canvas>
+
+            <!-- Retro 8-bit Photo Popup Modal (Captions removed) -->
+            <div id="retro-photo-modal" class="retro-modal hidden">
+                <div class="retro-modal-border">
+                    <div class="retro-modal-header">
+                        <span class="retro-title-text">¡RECUERDO ENCONTRADO!</span>
+                        <button id="close-retro-modal" class="retro-close-btn">&times;</button>
+                    </div>
+                    <div class="retro-modal-content">
+                        <div class="retro-img-frame">
+                            <img id="retro-photo-img" src="" alt="Recuerdo">
+                        </div>
+                    </div>
+                    <button id="ok-retro-modal" class="retro-ok-btn">CONTINUAR</button>
+                </div>
+            </div>
+
+            <!-- Victory Screen Overlay -->
+            <div id="victory-screen" class="game-overlay hidden">
+                <h2 class="victory-title blinking-text">¡JUNTOS AL FIN!</h2>
+                <div class="victory-heart"><i class="fa-solid fa-heart"></i></div>
+                <p class="victory-message">Has recolectado todos los recuerdos y has encontrado a tu persona favorita.</p>
+                <p class="victory-submessage">"Ikaw ang aking pasilyo..." ❤️</p>
+                <div class="victory-actions">
+                    <button id="restart-game-btn" class="arcade-btn-secondary">VOLVER A JUGAR</button>
+                    <a href="index.html" class="arcade-btn">VER LA GALERÍA</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cabinet Controls (For Aesthetics on Desktop, Functional on Mobile) -->
+        <div class="cabinet-controls">
+            <!-- Mobile D-pad -->
+            <div class="dpad-container">
+                <button id="btn-up" class="dpad-btn up"><i class="fa-solid fa-caret-up"></i></button>
+                <button id="btn-left" class="dpad-btn left"><i class="fa-solid fa-caret-left"></i></button>
+                <div class="dpad-center"></div>
+                <button id="btn-right" class="dpad-btn right"><i class="fa-solid fa-caret-right"></i></button>
+                <button id="btn-down" class="dpad-btn down"><i class="fa-solid fa-caret-down"></i></button>
+            </div>
+
+            <!-- Action Buttons (Mainly decorative on desktop, can trigger sound/interactions) -->
+            <div class="action-buttons-container">
+                <div class="action-button-wrapper">
+                    <button id="btn-action-a" class="arcade-action-btn red" title="Sonido Mágico"></button>
+                    <span class="btn-label">A (SONIDO)</span>
+                </div>
+                <div class="action-button-wrapper">
+                    <button id="btn-action-b" class="arcade-action-btn yellow" title="Mutear Música"></button>
+                    <span class="btn-label">B (MUTE)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Game JavaScript -->
+    <script src="juego.js"></script>
+</body>
+</html>
